@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5f7f5a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Anchor — ADHD Life Planner</title>
+<style>
+:root,[data-theme="botanical"]{--bg:#f4f1e8;--surface:#fffdf7;--surface2:#ece7da;--text:#2f3a2f;--muted:#6b7565;--accent:#5f7f5a;--accent-text:#fff;--good:#4e8a5b;--warn:#b9822a;--bad:#b5543e;--border:#ddd6c6;--shadow:0 1px 2px rgba(60,50,30,.06),0 4px 16px rgba(60,50,30,.06)}
+[data-theme="midnight"]{--bg:#0f1626;--surface:#18223a;--surface2:#212d49;--text:#e8ecf6;--muted:#97a3bf;--accent:#8b9cff;--accent-text:#0f1626;--good:#5fd39a;--warn:#f0b75a;--bad:#ff8080;--border:#2a3757;--shadow:0 1px 2px rgba(0,0,0,.3),0 4px 16px rgba(0,0,0,.25)}
+[data-theme="patina"]{--bg:#13201e;--surface:#1b2c29;--surface2:#243935;--text:#ece6d9;--muted:#a6b3a8;--accent:#d0925f;--accent-text:#13201e;--good:#72c6a6;--warn:#e5b562;--bad:#e8806a;--border:#304a45;--shadow:0 1px 2px rgba(0,0,0,.3),0 4px 16px rgba(0,0,0,.25)}
+[data-theme="paper"]{--bg:#f5f5f3;--surface:#fff;--surface2:#eeeeeb;--text:#1f2328;--muted:#6a7078;--accent:#4a5bd4;--accent-text:#fff;--good:#2f8f5b;--warn:#b7791f;--bad:#c2413b;--border:#e1e1dd;--shadow:0 1px 2px rgba(0,0,0,.05),0 4px 16px rgba(0,0,0,.05)}
+*{box-sizing:border-box}
+html{font-size:16px;-webkit-text-size-adjust:100%}
+html.big{font-size:19px}
+body{margin:0;background:var(--bg);color:var(--text);font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.45;min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+#app{max-width:560px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top)) 0 8px}
+.brand{font-weight:700;font-size:1.25rem;letter-spacing:-.01em}
+.brand small{display:block;font-weight:500;font-size:.78rem;color:var(--muted);letter-spacing:0}
+.iconbtn{background:var(--surface);border:1px solid var(--border);border-radius:12px;width:44px;height:44px;display:grid;place-items:center;cursor:pointer}
+.iconbtn svg{width:22px;height:22px}
+svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+h2{font-size:1rem;margin:22px 0 10px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:16px;box-shadow:var(--shadow);margin-bottom:12px}
+.hero{text-align:center;padding:26px 16px 22px}
+.hero .label{color:var(--muted);font-weight:600}
+.hero .big{font-size:3rem;font-weight:800;letter-spacing:-.03em;line-height:1.1;margin:6px 0}
+.hero .sub{color:var(--muted);font-size:.92rem}
+.pos{color:var(--good)}.neg{color:var(--bad)}.warnc{color:var(--warn)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:10px 8px;text-align:center}
+.stat b{display:block;font-size:1.02rem}
+.stat span{font-size:.76rem;color:var(--muted)}
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--border)}
+.row:first-child{border-top:0}
+.row .grow{flex:1;min-width:0}
+.row .title{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .meta{font-size:.84rem;color:var(--muted)}
+.row .amt{font-weight:700;white-space:nowrap}
+.emoji{width:40px;height:40px;border-radius:12px;background:var(--surface2);display:grid;place-items:center;font-size:1.25rem;flex:none}
+.tap{cursor:pointer}
+.btn{border:0;border-radius:12px;padding:11px 16px;font-weight:700;cursor:pointer;background:var(--accent);color:var(--accent-text);min-height:44px}
+.btn.ghost{background:var(--surface2);color:var(--text)}
+.btn.small{padding:7px 12px;min-height:36px;font-size:.88rem}
+.btn.danger{background:var(--bad);color:#fff}
+.btn.block{width:100%}
+.btn:disabled{opacity:.5}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}
+.btnrow .btn{flex:1}
+.bar{height:10px;border-radius:99px;background:var(--surface2);overflow:hidden;margin-top:6px}
+.bar>i{display:block;height:100%;border-radius:99px;background:var(--accent)}
+.bar.warn>i{background:var(--warn)}.bar.over>i{background:var(--bad)}.bar.done>i{background:var(--good)}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--surface2);border-radius:99px;padding:6px 12px;font-size:.88rem;font-weight:600}
+.banner{display:block;width:100%;text-align:left;background:var(--surface2);border:1px dashed var(--warn);border-radius:14px;padding:12px 14px;margin:6px 0 12px;cursor:pointer;font-size:.92rem}
+.muted{color:var(--muted)}
+.center{text-align:center}
+.empty{color:var(--muted);text-align:center;padding:18px 8px;font-size:.95rem}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--border);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav.tabs .in{display:flex;max-width:560px;width:100%}
+nav.tabs button{flex:1;background:none;border:0;padding:9px 2px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:.7rem;color:var(--muted);cursor:pointer;min-height:56px}
+nav.tabs button svg{width:22px;height:22px}
+nav.tabs button.on{color:var(--accent);font-weight:700}
+.fab{position:fixed;right:max(16px,calc(50% - 264px));bottom:calc(72px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:20px;border:0;background:var(--accent);color:var(--accent-text);font-size:2rem;font-weight:400;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer;z-index:6;line-height:1}
+.monthnav{display:flex;align-items:center;justify-content:space-between;margin:8px 0}
+.monthnav b{font-size:1.1rem;text-transform:capitalize}
+.modal-wrap{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:20;animation:fade .15s}
+.modal{background:var(--surface);color:var(--text);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto;animation:up .2s}
+@media(min-width:600px){.modal-wrap{align-items:center}.modal{border-radius:22px}}
+@keyframes up{from{transform:translateY(30px);opacity:.6}}@keyframes fade{from{opacity:0}}
+.modal h3{margin:0 0 14px;font-size:1.2rem}
+label.f{display:block;margin:0 0 12px;font-weight:600;font-size:.9rem}
+label.f>input,label.f>select,.inp{display:block;width:100%;margin-top:5px;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--bg);min-height:46px}
+input:focus,select:focus,button:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 45%,transparent);outline-offset:1px}
+.amtin{font-size:1.8rem!important;font-weight:800;text-align:center}
+.seg{display:flex;background:var(--surface2);border-radius:12px;padding:4px;margin-bottom:14px}
+.seg label{flex:1;text-align:center;padding:9px;border-radius:9px;cursor:pointer;font-weight:700;font-size:.92rem}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:var(--surface);box-shadow:var(--shadow)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.chips label{cursor:pointer}
+.chips input{position:absolute;opacity:0;pointer-events:none}
+.chips label span{display:inline-block;padding:8px 12px;border-radius:99px;background:var(--surface2);border:2px solid transparent;font-size:.9rem;font-weight:600}
+.chips input:checked+span{border-color:var(--accent);background:var(--surface)}
+.grid3{display:grid;grid-template-columns:58px 1fr 110px;gap:8px;margin-bottom:8px}
+.grid3b{display:grid;grid-template-columns:1fr 100px 70px;gap:8px;margin-bottom:8px}
+.grid3 .inp,.grid3b .inp{margin:0}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center;font-size:.82rem}
+.cal .h{color:var(--muted);font-weight:700;font-size:.72rem}
+.cal .d{aspect-ratio:1;border-radius:9px;display:grid;place-items:center;background:var(--surface2);font-weight:600}
+.cal .d.ns{background:var(--good);color:#fff}
+.cal .d.sp{background:var(--surface2)}
+.cal .d.fut{opacity:.35}
+.cal .d.today{outline:2px solid var(--accent)}
+.year{display:flex;align-items:flex-end;gap:4px;height:150px;padding-top:10px}
+.year .m{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;gap:4px}
+.year .pair{display:flex;gap:2px;align-items:flex-end;height:100%;width:100%;justify-content:center}
+.year .pair i{width:42%;border-radius:4px 4px 0 0;min-height:2px}
+.year .in{background:var(--good)}.year .out{background:var(--accent)}
+.year small{font-size:.64rem;color:var(--muted)}
+.legend{display:flex;gap:14px;font-size:.8rem;color:var(--muted);margin-top:10px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.themes{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:8px 0 16px}
+.themes button{border:2px solid var(--border);border-radius:14px;padding:10px;cursor:pointer;text-align:left;font-weight:700;background:var(--surface)}
+.themes button.on{border-color:var(--accent)}
+.themes .sw{display:flex;gap:4px;margin-top:8px}.themes .sw i{width:18px;height:18px;border-radius:6px;border:1px solid rgba(0,0,0,.1)}
+.wiz{padding-top:calc(30px + env(safe-area-inset-top))}
+.wiz h1{font-size:1.7rem;line-height:1.2;margin:0 0 8px;letter-spacing:-.02em}
+.dots{display:flex;gap:6px;margin-bottom:22px}.dots i{height:6px;flex:1;border-radius:9px;background:var(--surface2)}.dots i.on{background:var(--accent)}
+.toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;z-index:30;box-shadow:var(--shadow);max-width:90vw;text-align:center}
+.switch{display:flex;align-items:center;justify-content:space-between;padding:6px 0;font-weight:600}
+.switch input{width:22px;height:22px;accent-color:var(--accent)}
+.foot{color:var(--muted);font-size:.78rem;text-align:center;margin:24px 0 8px}
+.cheer{color:var(--muted);text-align:center;font-size:.92rem;margin:4px 0 14px;font-style:italic}
+@media print{nav.tabs,.fab,.top .iconbtn{display:none}}
+nav.tabs button{font-size:.64rem}
+.ck{width:30px;height:30px;border-radius:50%;border:2px solid var(--muted);background:none;flex:none;display:grid;place-items:center;cursor:pointer;padding:0;color:var(--accent-text)}
+.ck.on{background:var(--good);border-color:var(--good)}
+.ck.on::after{content:"✓";font-weight:900;font-size:.95rem;color:#fff}
+.done .title{text-decoration:line-through;color:var(--muted)}
+.star{background:none;border:0;font-size:1.2rem;cursor:pointer;padding:4px;filter:grayscale(1);opacity:.45}
+.star.on{filter:none;opacity:1}
+.dump{display:flex;gap:8px;margin:4px 0 6px}
+.dump .inp{margin:0;flex:1}
+.energy{display:flex;gap:8px;justify-content:center;margin:6px 0 4px}
+.energy button{flex:1;border:2px solid var(--border);background:var(--surface);border-radius:14px;padding:10px 4px;font-weight:700;cursor:pointer;font-size:.9rem}
+.energy button.on{border-color:var(--accent);background:var(--surface2)}
+.greet{font-size:1.55rem;font-weight:800;letter-spacing:-.02em;margin:8px 0 0}
+.date{color:var(--muted);margin:0 0 10px}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{border:2px solid var(--border);background:var(--surface);border-radius:99px;padding:8px 12px;font-weight:600;cursor:pointer;font-size:.9rem;min-height:40px}
+.pill.on{background:var(--good);border-color:var(--good);color:#fff}
+.hgrid{display:grid;grid-template-columns:1fr repeat(7,32px);gap:6px;align-items:center}
+.hgrid .h{font-size:.7rem;color:var(--muted);text-align:center;font-weight:700}
+.hgrid .c{width:32px;height:32px;border-radius:9px;background:var(--surface2);border:0;cursor:pointer;padding:0}
+.hgrid .c.on{background:var(--good)}
+.hgrid .c.t{outline:2px solid var(--accent)}
+.hname{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hname small{display:block;color:var(--muted);font-weight:500;font-size:.76rem}
+.meal{display:grid;grid-template-columns:72px 1fr;gap:6px 8px;align-items:center;margin-top:8px}
+.meal .lbl{font-size:.8rem;color:var(--muted);font-weight:700}
+.meal input{padding:9px 10px;border:1px solid var(--border);border-radius:10px;background:var(--bg);width:100%;min-height:40px}
+.dayhead{display:flex;justify-content:space-between;align-items:baseline}
+.dayhead b{text-transform:capitalize}
+.timer{font-size:4rem;font-weight:800;text-align:center;letter-spacing:-.03em;margin:6px 0 14px;font-variant-numeric:tabular-nums}
+.lowbat{background:var(--surface2);border-radius:14px;padding:10px 14px;margin-bottom:10px;font-size:.92rem}
+.linkbtn{background:none;border:0;color:var(--accent);font-weight:700;cursor:pointer;padding:6px 0}
+.mini{display:flex;align-items:center;gap:12px}
+.mini .big2{font-size:1.6rem;font-weight:800}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+'use strict';
+/* Anchor — ADHD Life Planner · IndigoRepublica · single-file offline web app */
+const STORE = 'irp-anchor-v1';
+const LOCALE = undefined; // browser default
+const THEMES = {botanical:['#f4f1e8','#5f7f5a','#2f3a2f'], midnight:['#0f1626','#8b9cff','#e8ecf6'], patina:['#13201e','#d0925f','#ece6d9'], paper:['#f5f5f3','#4a5bd4','#1f2328']};
+const THEME_NAMES = {botanical:'Botanical', midnight:'Midnight', patina:'Patina', paper:'Paper'};
+const CURRENCIES = ['USD','EUR','GBP','CAD','AUD','CHF','NZD'];
+const PRESET_MORNING = ['💧 Drink water','💊 Meds / vitamins','🪥 Brush teeth','🛏️ Make bed','🧘 2-minute stretch','📋 Look at today’s top 3'];
+const PRESET_EVENING = ['🧺 10-minute tidy','🎒 Set out tomorrow’s things','📵 Phone on charger','📖 Read 10 minutes','🪥 Brush teeth','🌙 Lights out by 11'];
+const PRESET_HABITS = [['🚶','Walk outside',5],['💧','Drink 8 glasses',7],['🏋️','Move my body',3],['📖','Read',4],['🥗','Cook at home',4],['🧘','Meditate',3],['✍️','Journal',3],['😴','In bed on time',5]];
+const CHEERS = ['Done is better than perfect.','You showed up. That counts.','One small thing at a time.','Missed a day? Just pick it back up.','Future you says thanks.','Progress, not pressure.','Tiny steps still move you forward.'];
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r2 = n => Math.round((+n || 0) * 100) / 100;
+const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+const pad = n => String(n).padStart(2, '0');
+const isoOf = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const todayISO = () => isoOf(new Date());
+const parseISO = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d || 1); };
+const addDays = (iso, n) => { const d = parseISO(iso); d.setDate(d.getDate() + n); return isoOf(d); };
+const daysIn = (y, m) => new Date(y, m, 0).getDate();
+const sum = (a, f) => a.reduce((s, x) => s + (f ? f(x) : x), 0);
+const fmtDate = (iso, o) => parseISO(iso).toLocaleDateString(LOCALE, o || { weekday:'short', day:'numeric', month:'short' });
+function money(n){ return new Intl.NumberFormat(LOCALE, { style:'currency', currency:S.settings.currency || 'USD' }).format(r2(n)); }
+function parseAmt(v){
+  let s = String(v ?? '').trim().replace(/[^\d,.\-]/g, ''); if (!s) return NaN;
+  const dec = Math.max(s.lastIndexOf(','), s.lastIndexOf('.'));
+  if (dec >= 0 && s.length - dec - 1 <= 2 && s.length - dec - 1 > 0) s = s.slice(0, dec).replace(/[.,]/g, '') + '.' + s.slice(dec + 1); else s = s.replace(/[.,]/g, '');
+  return r2(parseFloat(s));
+}
+function toast(msg){ const o = $('.toast'); if (o) o.remove(); const el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role', 'status'); el.textContent = msg; document.body.appendChild(el); setTimeout(() => el.remove(), 2200); }
+function weekStartISO(iso){ const d = parseISO(iso); const off = (d.getDay() - (S.settings.weekStart || 0) + 7) % 7; d.setDate(d.getDate() - off); return isoOf(d); }
+const ICON = {
+  today:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  plan:'<path d="M9 6h12M9 12h12M9 18h12"/><path d="M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/>',
+  habits:'<path d="M12 21s-7-4.4-9.3-9A5.3 5.3 0 0 1 12 6a5.3 5.3 0 0 1 9.3 6C19 16.6 12 21 12 21z"/>',
+  meals:'<path d="M4 3v8a3 3 0 0 0 6 0V3M7 3v18M17 3c-2 2-3 5-3 8h3v10"/>',
+  goals:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+  money:'<rect x="2" y="6" width="20" height="13" rx="2"/><circle cx="12" cy="12.5" r="2.5"/><path d="M6 10v5M18 10v5"/>',
+  gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
+  left:'<path d="M15 18l-6-6 6-6"/>', right:'<path d="M9 18l6-6-6-6"/>', timer:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/>'
+};
+const svg = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
+
+/* ---------- state ---------- */
+function fresh(){
+  return { v:1, setupDone:false, created:todayISO(),
+    settings:{ theme:'botanical', bigText:false, currency:'USD', weekStart:0, name:'', lastBackup:null },
+    tasks:[], inbox:[], energy:{},
+    routines:{ morning:[], evening:[] }, routineLog:{},
+    habits:[], habitLog:{},
+    meals:{}, groceries:[],
+    goals:[],
+    money:{ monthly:0, bills:[], tx:[] } };
+}
+function migrate(d){
+  const f = fresh(); const o = Object.assign(f, d);
+  o.settings = Object.assign(fresh().settings, d.settings || {});
+  o.money = Object.assign(fresh().money, d.money || {});
+  o.routines = Object.assign(fresh().routines, d.routines || {});
+  ['tasks','inbox','habits','groceries','goals'].forEach(k => { if (!Array.isArray(o[k])) o[k] = []; });
+  ['bills','tx'].forEach(k => { if (!Array.isArray(o.money[k])) o.money[k] = []; });
+  ['energy','routineLog','habitLog','meals'].forEach(k => { if (!o[k] || typeof o[k] !== 'object') o[k] = {}; });
+  return o;
+}
+function load(){ try { const r = localStorage.getItem(STORE); if (r) return migrate(JSON.parse(r)); } catch (e) {} return fresh(); }
+let S = load();
+function save(){ try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) { toast('Couldn’t save. Is your browser in private mode?'); } }
+const UI = { view:'today', showAll:false, weekOff:0, wiz:0, W:null, day:todayISO() };
+
+/* ---------- money calc ---------- */
+function moneyToday(){
+  const td = todayISO(), mk = td.slice(0, 7); const tx = S.money.tx.filter(x => x.date.slice(0, 7) === mk);
+  const spent = sum(tx, x => x.amount), spentToday = sum(tx.filter(x => x.date === td), x => x.amount);
+  const bills = sum(S.money.bills, b => b.amount); const left = S.money.monthly - bills - spent;
+  const d = new Date(); const daysLeft = daysIn(d.getFullYear(), d.getMonth() + 1) - d.getDate() + 1;
+  const allowance = Math.max(0, left + spentToday) / daysLeft;
+  return { spent, spentToday, bills, left, daysLeft, allowance, today:allowance - spentToday };
+}
+
+/* ---------- render ---------- */
+const app = $('#app');
+const TABS = [['today','Today'],['plan','Plan'],['habits','Habits'],['meals','Meals'],['goals','Goals'],['money','Money']];
+function render(){
+  document.documentElement.dataset.theme = S.settings.theme;
+  document.documentElement.classList.toggle('big', !!S.settings.bigText);
+  const mt = document.querySelector('meta[name=theme-color]'); if (mt) mt.content = THEMES[S.settings.theme][1];
+  UI.day = todayISO();
+  if (!S.setupDone) { app.innerHTML = renderWizard(); return; }
+  app.innerHTML = `<header class="top"><div class="brand">Anchor<small>ADHD life planner</small></div>
+    <div style="display:flex;gap:8px"><button class="iconbtn" data-act="timer" aria-label="Focus timer">${svg('timer')}</button>
+    <button class="iconbtn" data-act="go" data-v="settings" aria-label="Settings">${svg('gear')}</button></div></header>
+  <main>${(VIEWS[UI.view] || VIEWS.today)()}</main>
+  <p class="foot">Made by IndigoRepublica · Your data stays on this device</p>
+  <nav class="tabs"><div class="in">${TABS.map(([v, l]) => `<button data-act="go" data-v="${v}" class="${UI.view === v ? 'on' : ''}" aria-current="${UI.view === v}">${svg(v)}<span>${l}</span></button>`).join('')}</div></nav>
+  ${UI.view === 'today' || UI.view === 'plan' ? `<button class="fab" data-act="taskNew" aria-label="Add task">+</button>` : ''}`;
+}
+const VIEWS = {};
+const needsBackup = () => (S.tasks.length + S.money.tx.length) > 5 && (!S.settings.lastBackup || Date.now() - new Date(S.settings.lastBackup).getTime() > 14 * 864e5);
+function taskRow(x, opts = {}){
+  const g = x.goal && S.goals.find(g => g.id === x.goal);
+  const meta = [opts.showDate && x.date ? fmtDate(x.date) : '', g ? g.emoji + ' ' + g.name : ''].filter(Boolean).join(' · ');
+  return `<div class="row ${x.done ? 'done' : ''}"><button class="ck ${x.done ? 'on' : ''}" data-act="taskToggle" data-id="${x.id}" aria-label="Mark done" aria-pressed="${!!x.done}"></button>
+    <div class="grow tap" data-act="taskEdit" data-id="${x.id}" role="button" tabindex="0"><div class="title">${esc(x.title)}</div>${meta ? `<div class="meta">${esc(meta)}</div>` : ''}</div>
+    ${opts.star ? `<button class="star ${x.top ? 'on' : ''}" data-act="taskStar" data-id="${x.id}" aria-label="Top 3" aria-pressed="${!!x.top}">⭐</button>` : ''}</div>`;
+}
+VIEWS.today = () => {
+  const td = todayISO(); const d = new Date(); const h = d.getHours();
+  const hello = (h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening') + (S.settings.name ? ', ' + S.settings.name : '');
+  const energy = S.energy[td];
+  const todays = S.tasks.filter(x => x.date === td).sort((a, b) => (b.top ? 1 : 0) - (a.top ? 1 : 0) || (a.ts || 0) - (b.ts || 0));
+  const open = todays.filter(x => !x.done), top = open.filter(x => x.top), doneToday = S.tasks.filter(x => x.done && x.doneAt === td);
+  const overdue = S.tasks.filter(x => !x.done && x.date && x.date < td);
+  const low = energy === 'low' && !UI.showAll;
+  let list = open;
+  if (low) list = (top.length ? top : open).slice(0, 1);
+  const rLog = S.routineLog[td] || []; const hLog = S.habitLog[td] || []; const meals = S.meals[td] || {};
+  const m = moneyToday();
+  const routineBlock = (key, label) => { const r = S.routines[key]; if (!r.length) return ''; const n = r.filter(x => rLog.includes(x.id)).length;
+    return `<div style="margin-bottom:12px"><div class="dayhead"><b>${label}</b><span class="meta">${n}/${r.length}</span></div><div class="bar ${n === r.length ? 'done' : ''}"><i style="width:${n / r.length * 100}%"></i></div>
+    <div class="pills" style="margin-top:10px">${r.map(x => `<button class="pill ${rLog.includes(x.id) ? 'on' : ''}" data-act="routineToggle" data-id="${x.id}" aria-pressed="${rLog.includes(x.id)}">${esc(x.text)}</button>`).join('')}</div></div>`; };
+  return `
+  <p class="greet">${esc(hello)}</p><p class="date">${esc(d.toLocaleDateString(LOCALE, { weekday:'long', month:'long', day:'numeric' }))}</p>
+  ${needsBackup() ? `<button class="banner" data-act="backup">💾 It’s been a while since your last backup. Tap here to save a copy.</button>` : ''}
+  <form class="dump" data-form="dump"><input class="inp" name="text" placeholder="Brain dump: what’s on your mind?" aria-label="Brain dump" maxlength="140"><button class="btn">Add</button></form>
+  <p class="muted" style="font-size:.8rem;margin:0 4px 10px">Goes to your inbox on the Plan tab. Sort it later.</p>
+  <h2>How’s your energy?</h2>
+  <div class="energy">${[['low','🪫 Low'],['ok','🙂 Okay'],['high','⚡ High']].map(([k, l]) => `<button data-act="energy" data-v="${k}" class="${energy === k ? 'on' : ''}" aria-pressed="${energy === k}">${l}</button>`).join('')}</div>
+  ${overdue.length ? `<div class="card"><b>${overdue.length} ${overdue.length === 1 ? 'task' : 'tasks'} from earlier days</b><p class="muted" style="margin:4px 0 10px;font-size:.9rem">No guilt. Pick where they go.</p>
+    <div class="btnrow"><button class="btn small" data-act="carry" data-v="today">Move to today</button><button class="btn small ghost" data-act="carry" data-v="someday">Move to someday</button></div></div>` : ''}
+  <h2>${low ? 'Just one thing' : 'Today'}</h2>
+  ${low ? `<div class="lowbat">🪫 Low-battery mode: only one task is showing. Everything else can wait. <button class="linkbtn" data-act="showAll">Show all</button></div>` : ''}
+  <div class="card">${list.length ? list.map(x => taskRow(x, { star:true })).join('') : `<div class="empty">${todays.length ? 'All done for today. 🎉' : 'Nothing planned. Add a task or pick one from Plan.'}</div>`}
+    ${!low && top.length < 3 && open.length > top.length ? `<p class="muted" style="font-size:.84rem;margin:8px 0 0">Tap ⭐ to pick up to 3 that matter most.</p>` : ''}
+    ${doneToday.length ? `<p class="muted" style="font-size:.84rem;margin:10px 0 0">✅ ${doneToday.length} done today</p>` : ''}</div>
+  ${S.routines.morning.length || S.routines.evening.length ? `<h2>Routines</h2><div class="card">${routineBlock('morning', '☀️ Morning')}${routineBlock('evening', '🌙 Evening')}</div>` : ''}
+  ${S.habits.length ? `<h2>Habits today</h2><div class="card"><div class="pills">${S.habits.map(x => `<button class="pill ${hLog.includes(x.id) ? 'on' : ''}" data-act="habitToggle" data-id="${x.id}" data-date="${td}" aria-pressed="${hLog.includes(x.id)}">${esc(x.emoji)} ${esc(x.name)}</button>`).join('')}</div></div>` : ''}
+  <h2>Meals today</h2><div class="card tap" data-act="go" data-v="meals" role="button" tabindex="0">${['b','l','d'].map(k => `<div class="row" style="padding:7px 0"><span class="meta" style="width:72px">${{ b:'Breakfast', l:'Lunch', d:'Dinner' }[k]}</span><span class="grow">${esc(meals[k] || '—')}</span></div>`).join('')}</div>
+  ${S.money.monthly ? `<h2>Money</h2><div class="card mini"><div class="grow"><div class="meta">Safe to spend today</div><div class="big2 ${m.today < 0 ? 'neg' : 'pos'}">${money(m.today)}</div></div><button class="btn small" data-act="spendNew">Log spending</button></div>` : ''}
+  <p class="cheer">${esc(CHEERS[new Date().getDate() % CHEERS.length])}</p>`;
+};
+VIEWS.plan = () => {
+  const td = todayISO(), tm = addDays(td, 1), wk = addDays(td, 7); const open = S.tasks.filter(x => !x.done);
+  const groups = [['Earlier', open.filter(x => x.date && x.date < td), true], ['Today', open.filter(x => x.date === td)], ['Tomorrow', open.filter(x => x.date === tm)],
+    ['Next 7 days', open.filter(x => x.date > tm && x.date <= wk), true], ['Later', open.filter(x => x.date > wk), true], ['Someday', open.filter(x => !x.date)]];
+  const recent = S.tasks.filter(x => x.done).sort((a, b) => (b.doneAt || '').localeCompare(a.doneAt || '')).slice(0, 5);
+  return `<h2>Inbox</h2><div class="card">
+    <form class="dump" data-form="dump"><input class="inp" name="text" placeholder="Brain dump…" aria-label="Brain dump" maxlength="140"><button class="btn">Add</button></form>
+    ${S.inbox.length ? S.inbox.map(x => `<div class="row" style="flex-wrap:wrap"><div class="grow"><div class="title" style="white-space:normal">${esc(x.text)}</div></div>
+      <div class="acts" style="width:100%"><button class="btn small" data-act="inboxTo" data-id="${x.id}" data-v="today">Today</button><button class="btn small ghost" data-act="inboxTo" data-id="${x.id}" data-v="tomorrow">Tomorrow</button>
+      <button class="btn small ghost" data-act="inboxTo" data-id="${x.id}" data-v="someday">Someday</button><button class="btn small ghost" data-act="inboxDel" data-id="${x.id}" aria-label="Delete">✕</button></div></div>`).join('')
+    : `<div class="empty" style="padding:8px">Inbox zero. Nice.</div>`}</div>
+  ${groups.map(([label, items, showDate]) => items.length ? `<h2>${label} · ${items.length}</h2><div class="card">${items.sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.ts || 0) - (b.ts || 0)).map(x => taskRow(x, { showDate, star:label === 'Today' })).join('')}</div>` : '').join('')}
+  ${!open.length ? `<div class="card empty">No open tasks. Enjoy the quiet, or tap + to add one.</div>` : ''}
+  ${recent.length ? `<h2>Recently done</h2><div class="card">${recent.map(x => taskRow(x, { showDate:true })).join('')}</div>` : ''}`;
+};
+VIEWS.habits = () => {
+  const td = todayISO(); const days = []; for (let i = 6; i >= 0; i--) days.push(addDays(td, -i));
+  const ws = weekStartISO(td); const weekDays = []; for (let i = 0; i < 7; i++) weekDays.push(addDays(ws, i));
+  const rEdit = (key, label) => `<div style="margin-bottom:8px"><div class="dayhead"><b>${label}</b><button class="linkbtn" data-act="routineNew" data-v="${key}">+ Add step</button></div>
+    ${S.routines[key].map(x => `<div class="row tap" data-act="routineEdit" data-v="${key}" data-id="${x.id}" role="button" tabindex="0"><span class="grow">${esc(x.text)}</span><span class="meta">Edit</span></div>`).join('') || '<p class="muted" style="margin:4px 0">No steps yet.</p>'}</div>`;
+  return `<p class="muted" style="margin:14px 4px">Aim for a number of days each week, not perfect streaks. Missing a day never resets your progress here.</p>
+  <div class="card">${S.habits.length ? `<div class="hgrid"><span></span>${days.map(d => `<span class="h">${esc(parseISO(d).toLocaleDateString(LOCALE, { weekday:'narrow' }))}</span>`).join('')}
+    ${S.habits.map(hb => { const n = weekDays.filter(d => (S.habitLog[d] || []).includes(hb.id)).length;
+      return `<div class="hname tap" data-act="habitEdit" data-id="${hb.id}" role="button" tabindex="0">${esc(hb.emoji)} ${esc(hb.name)}<small>${n}/${hb.perWeek} this week${n >= hb.perWeek ? ' ✓' : ''}</small></div>
+      ${days.map(d => { const on = (S.habitLog[d] || []).includes(hb.id); return `<button class="c ${on ? 'on' : ''} ${d === td ? 't' : ''}" data-act="habitToggle" data-id="${hb.id}" data-date="${d}" aria-label="${esc(hb.name)} ${esc(fmtDate(d))}" aria-pressed="${on}"></button>`; }).join('')}`; }).join('')}</div>`
+    : `<div class="empty">No habits yet.</div>`}
+    <button class="btn block ghost" style="margin-top:12px" data-act="habitNew">Add habit</button></div>
+  <h2>Routines</h2><div class="card">${rEdit('morning', '☀️ Morning')}${rEdit('evening', '🌙 Evening')}</div>`;
+};
+VIEWS.meals = () => {
+  const ws = addDays(weekStartISO(todayISO()), UI.weekOff * 7); const td = todayISO(); const days = []; for (let i = 0; i < 7; i++) days.push(addDays(ws, i));
+  return `<div class="monthnav"><button class="iconbtn" data-act="week" data-v="-1" aria-label="Previous week">${svg('left')}</button>
+    <b>${esc(fmtDate(days[0], { day:'numeric', month:'short' }))} – ${esc(fmtDate(days[6], { day:'numeric', month:'short' }))}</b>
+    <button class="iconbtn" data-act="week" data-v="1" aria-label="Next week">${svg('right')}</button></div>
+  ${days.map(d => { const m = S.meals[d] || {}; return `<div class="card" ${d === td ? 'style="border-color:var(--accent)"' : ''}><div class="dayhead"><b>${esc(fmtDate(d, { weekday:'long' }))}</b><span class="meta">${esc(fmtDate(d, { day:'numeric', month:'short' }))}</span></div>
+    <div class="meal">${['b','l','d'].map(k => `<span class="lbl">${{ b:'Breakfast', l:'Lunch', d:'Dinner' }[k]}</span><input data-change="meal" data-date="${d}" data-slot="${k}" value="${esc(m[k] || '')}" placeholder="—" maxlength="60" aria-label="${{ b:'Breakfast', l:'Lunch', d:'Dinner' }[k]} ${esc(fmtDate(d))}">`).join('')}</div></div>`; }).join('')}
+  <h2>Grocery list</h2><div class="card">
+    <form class="dump" data-form="grocery"><input class="inp" name="text" placeholder="Add an item" aria-label="Grocery item" maxlength="60"><button class="btn">Add</button></form>
+    ${S.groceries.map(x => `<div class="row ${x.done ? 'done' : ''}"><button class="ck ${x.done ? 'on' : ''}" data-act="groceryToggle" data-id="${x.id}" aria-label="Got it" aria-pressed="${!!x.done}"></button><span class="grow title">${esc(x.text)}</span></div>`).join('') || '<div class="empty" style="padding:8px">List is empty.</div>'}
+    ${S.groceries.some(x => x.done) ? `<button class="btn small ghost" style="margin-top:8px" data-act="groceryClear">Clear checked items</button>` : ''}</div>`;
+};
+VIEWS.goals = () => `<p class="muted" style="margin:14px 4px">Break big goals into small steps, then send the next step to today.</p>
+  ${S.goals.map(g => { const n = g.steps.filter(s => s.done).length, tot = g.steps.length; const pct = tot ? n / tot * 100 : 0;
+    return `<div class="card"><div class="row" style="padding-top:0"><div class="emoji">${esc(g.emoji)}</div><div class="grow tap" data-act="goalEdit" data-id="${g.id}" role="button" tabindex="0"><div class="title">${esc(g.name)}</div>
+      <div class="meta">${tot ? `${n} of ${tot} steps` : 'No steps yet'}${tot && n === tot ? ' · Done! 🎉' : ''}</div></div><b>${Math.round(pct)}%</b></div>
+      <div class="bar ${tot && n === tot ? 'done' : ''}"><i style="width:${pct}%"></i></div>
+      ${g.steps.map(s => `<div class="row ${s.done ? 'done' : ''}"><button class="ck ${s.done ? 'on' : ''}" data-act="stepToggle" data-goal="${g.id}" data-id="${s.id}" aria-label="Step done" aria-pressed="${!!s.done}"></button>
+        <span class="grow title" style="white-space:normal">${esc(s.text)}</span>${s.done ? '' : `<button class="btn small ghost" data-act="stepToday" data-goal="${g.id}" data-id="${s.id}">→ Today</button>`}
+        <button class="btn small ghost" data-act="stepDel" data-goal="${g.id}" data-id="${s.id}" aria-label="Delete step">✕</button></div>`).join('')}
+      <form class="dump" data-form="step" data-goal="${g.id}" style="margin-top:10px"><input class="inp" name="text" placeholder="Add a small step" aria-label="New step" maxlength="100"><button class="btn small">Add</button></form></div>`; }).join('')
+  || `<div class="card empty">No goals yet. Something you want this year?</div>`}
+  <button class="btn block ghost" data-act="goalNew">Add goal</button>`;
+VIEWS.money = () => {
+  const m = moneyToday(); const mk = todayISO().slice(0, 7); const tx = S.money.tx.filter(x => x.date.slice(0, 7) === mk).sort((a, b) => b.date.localeCompare(a.date) || (b.ts || 0) - (a.ts || 0));
+  if (!S.money.monthly) return `<div class="card center" style="margin-top:16px"><p style="font-size:1.1rem;font-weight:700;margin:4px 0">Know what’s safe to spend, every day</p>
+    <p class="muted">Enter your monthly income and bills once. Anchor sets the bills aside and tells you one number each day.</p><button class="btn" data-act="incomeEdit">Set up money</button></div>`;
+  return `<div class="card hero"><div class="label">Safe to spend today</div><div class="big ${m.today < 0 ? 'neg' : 'pos'}">${money(m.today)}</div>
+    <div class="sub">${money(m.allowance)} for today · ${m.daysLeft} ${m.daysLeft === 1 ? 'day' : 'days'} left this month</div></div>
+  <div class="stats"><div class="stat"><b class="${m.left < 0 ? 'neg' : ''}">${money(m.left)}</b><span>Left this month</span></div><div class="stat"><b>${money(m.spent)}</b><span>Spent</span></div>
+    <div class="stat tap" data-act="incomeEdit" role="button" tabindex="0"><b>${money(S.money.monthly)}</b><span>Income ✎</span></div></div>
+  <div class="btnrow" style="margin-top:12px"><button class="btn" data-act="spendNew">Log spending</button></div>
+  <h2>Bills · ${money(m.bills)}/month</h2><div class="card">${S.money.bills.map(b => `<div class="row tap" data-act="billEdit" data-id="${b.id}" role="button" tabindex="0"><span class="grow title">${esc(b.name)}</span><span class="amt">${money(b.amount)}</span></div>`).join('') || '<div class="empty" style="padding:8px">No bills yet.</div>'}
+    <button class="btn block ghost" style="margin-top:8px" data-act="billNew">Add bill</button></div>
+  <h2>This month</h2><div class="card">${tx.map(x => `<div class="row tap" data-act="spendEdit" data-id="${x.id}" role="button" tabindex="0"><div class="grow"><div class="title">${esc(x.note || 'Spending')}</div><div class="meta">${esc(fmtDate(x.date))}</div></div><span class="amt">−${money(x.amount)}</span></div>`).join('') || '<div class="empty">Nothing logged this month.</div>'}</div>`;
+};
+VIEWS.settings = () => `
+  <h2>Theme</h2>${themePicker()}
+  <div class="card">
+    <label class="f">Your first name (optional)<input data-change="name" value="${esc(S.settings.name)}" maxlength="30"></label>
+    <label class="switch">Larger text<input type="checkbox" data-change="bigText" ${S.settings.bigText ? 'checked' : ''}></label>
+    <label class="f" style="margin-top:10px">Week starts on<select data-change="weekStart"><option value="0" ${!S.settings.weekStart ? 'selected' : ''}>Sunday</option><option value="1" ${S.settings.weekStart == 1 ? 'selected' : ''}>Monday</option></select></label>
+    <label class="f" style="margin:0">Currency<select data-change="currency">${CURRENCIES.map(c => `<option ${c === S.settings.currency ? 'selected' : ''}>${c}</option>`).join('')}</select></label></div>
+  <h2>Backup & data</h2>
+  <div class="card"><p style="margin:0 0 6px">Your data lives only on this device, in this browser. Save a backup file every week or two, especially on iPhone, where Safari can clear data from sites you haven’t opened in a while.</p>
+    <p class="muted" style="margin:0 0 12px;font-size:.88rem">Last backup: ${S.settings.lastBackup ? esc(fmtDate(S.settings.lastBackup.slice(0, 10), { day:'numeric', month:'short', year:'numeric' })) : 'never'}</p>
+    <div class="btnrow"><button class="btn" data-act="backup">Save backup file</button><button class="btn ghost" data-act="restore">Restore from backup</button></div>
+    <input type="file" id="restoreFile" accept=".json,application/json" hidden></div>
+  <h2>Tips</h2>
+  <div class="card"><p style="margin:0 0 8px">⭐ Star up to 3 tasks a day. On low-energy days, Anchor shows just one.</p><p style="margin:0 0 8px">⏱️ Tap the timer at the top for a focus session.</p>
+    <p style="margin:0 0 8px">📱 Add it to your home screen so it opens like an app: in Safari tap Share → Add to Home Screen; in Chrome tap ⋮ → Add to Home screen.</p><p style="margin:0">🔒 No account, no subscription, no tracking. Works offline.</p></div>
+  <div class="btnrow"><button class="btn ghost" data-act="demo">Load sample data</button><button class="btn danger" data-act="reset">Erase everything</button></div>`;
+function themePicker(){
+  return `<div class="themes">${Object.keys(THEMES).map(k => `<button data-act="theme" data-v="${k}" class="${S.settings.theme === k ? 'on' : ''}" aria-pressed="${S.settings.theme === k}">${THEME_NAMES[k]}
+    <div class="sw">${THEMES[k].map(c => `<i style="background:${c}"></i>`).join('')}</div></button>`).join('')}</div>`;
+}
+
+/* ---------- wizard ---------- */
+function renderWizard(){
+  if (!UI.W) UI.W = { name:'', morning:new Set(PRESET_MORNING.slice(0, 3)), evening:new Set(PRESET_EVENING.slice(0, 3)), habits:new Set([0, 1]) };
+  const W = UI.W, st = UI.wiz;
+  const dots = `<div class="dots">${[0, 1, 2, 3].map(i => `<i class="${i <= st ? 'on' : ''}"></i>`).join('')}</div>`;
+  let body = '';
+  if (st === 0) body = `<h1>Hi! Let’s set up your planner.</h1><p class="muted" style="margin:0 0 20px">Two minutes. Everything can be changed later.</p>
+    <label class="f">What should I call you? (optional)<input id="wName" value="${esc(W.name)}" maxlength="30" autocomplete="given-name"></label>
+    <h2>Pick a look</h2>${themePicker()}`;
+  if (st === 1) body = `<h1>Pick a few routine steps</h1><p class="muted" style="margin:0 0 20px">Start small. Three each is plenty.</p>
+    <h2>☀️ Morning</h2><div class="pills">${PRESET_MORNING.map((p, i) => `<button class="pill ${W.morning.has(p) ? 'on' : ''}" data-act="wizPick" data-k="morning" data-i="${i}" aria-pressed="${W.morning.has(p)}">${esc(p)}</button>`).join('')}</div>
+    <h2>🌙 Evening</h2><div class="pills">${PRESET_EVENING.map((p, i) => `<button class="pill ${W.evening.has(p) ? 'on' : ''}" data-act="wizPick" data-k="evening" data-i="${i}" aria-pressed="${W.evening.has(p)}">${esc(p)}</button>`).join('')}</div>`;
+  if (st === 2) body = `<h1>Any habits to build?</h1><p class="muted" style="margin:0 0 20px">You set how many days a week. Missing a day never wipes your progress.</p>
+    <div class="pills">${PRESET_HABITS.map(([e, n, w], i) => `<button class="pill ${W.habits.has(i) ? 'on' : ''}" data-act="wizPick" data-k="habits" data-i="${i}" aria-pressed="${W.habits.has(i)}">${e} ${esc(n)} · ${w}×/wk</button>`).join('')}</div>`;
+  if (st === 3) body = `<h1>You’re all set${W.name ? ', ' + esc(W.name) : ''}.</h1><p class="muted" style="margin:0 0 20px">Here’s how Anchor works:</p>
+    <div class="card"><p style="margin:0 0 10px">🧠 <b>Brain dump</b> anything into the inbox. Sort it later.</p><p style="margin:0 0 10px">⭐ <b>Star 3 tasks</b> that matter today.</p>
+    <p style="margin:0 0 10px">🪫 <b>Low energy?</b> Tell Anchor and it shows just one thing.</p><p style="margin:0">💵 <b>Money tab</b> gives you one number: safe to spend today.</p></div>`;
+  const nav = `<div class="btnrow" style="margin-top:22px">${st > 0 ? `<button class="btn ghost" data-act="wizBack">Back</button>` : ''}
+    <button class="btn" data-act="${st === 3 ? 'wizFinish' : 'wizNext'}">${st === 3 ? 'Open my planner' : 'Next'}</button></div>`;
+  return `<div class="wiz">${dots}${body}${nav}</div>`;
+}
+function wizRead(){ if (UI.wiz === 0 && $('#wName')) UI.W.name = $('#wName').value.trim(); }
+function wizFinish(){
+  const W = UI.W;
+  S.settings.name = W.name;
+  S.routines = { morning:PRESET_MORNING.filter(p => W.morning.has(p)).map(text => ({ id:uid(), text })), evening:PRESET_EVENING.filter(p => W.evening.has(p)).map(text => ({ id:uid(), text })) };
+  S.habits = [...W.habits].sort().map(i => ({ id:uid(), emoji:PRESET_HABITS[i][0], name:PRESET_HABITS[i][1], perWeek:PRESET_HABITS[i][2] }));
+  S.setupDone = true; S.created = todayISO(); UI.W = null; UI.wiz = 0; save(); render();
+}
+
+/* ---------- modals ---------- */
+function openModal(html){
+  closeModal(); const m = document.createElement('div'); m.className = 'modal-wrap';
+  m.innerHTML = `<div class="modal" role="dialog" aria-modal="true">${html}</div>`;
+  m.addEventListener('click', e => { if (e.target === m) closeModal(); });
+  document.body.appendChild(m); const f = m.querySelector('[autofocus]'); if (f) setTimeout(() => f.focus(), 60);
+}
+function closeModal(){ document.querySelectorAll('.modal-wrap').forEach(m => m.remove()); }
+const formBtns = (delAct, id, extra = '') => `<div class="btnrow" style="margin-top:6px">${delAct ? `<button type="button" class="btn ghost" data-act="${delAct}" data-id="${id}" ${extra}>Delete</button>` : `<button type="button" class="btn ghost" data-act="close">Cancel</button>`}<button class="btn">Save</button></div>`;
+function taskModal(x, date){
+  const d = x ? (x.date || '') : (date === undefined ? todayISO() : date);
+  openModal(`<h3>${x ? 'Edit task' : 'New task'}</h3><form data-form="task" ${x ? `data-id="${x.id}"` : ''}>
+    <label class="f">Task<input name="title" maxlength="120" value="${x ? esc(x.title) : ''}" required autofocus placeholder="One small, clear action"></label>
+    <label class="f">Day<input name="date" type="date" value="${esc(d)}"></label>
+    <div class="pills" style="margin:-4px 0 14px">${[['Today', todayISO()], ['Tomorrow', addDays(todayISO(), 1)], ['Someday', '']].map(([l, v]) => `<button type="button" class="pill" data-act="setDate" data-v="${v}">${l}</button>`).join('')}</div>
+    ${S.goals.length ? `<label class="f">Part of a goal?<select name="goal"><option value="">None</option>${S.goals.map(g => `<option value="${g.id}" ${x && x.goal === g.id ? 'selected' : ''}>${esc(g.emoji + ' ' + g.name)}</option>`).join('')}</select></label>` : ''}
+    <label class="switch">⭐ One of today’s top 3<input type="checkbox" name="top" ${x && x.top ? 'checked' : ''}></label>
+    ${formBtns(x ? 'taskDel' : '', x && x.id)}</form>`);
+}
+function habitModal(h){
+  openModal(`<h3>${h ? 'Edit habit' : 'New habit'}</h3><form data-form="habit" ${h ? `data-id="${h.id}"` : ''}>
+    <div class="grid3" style="grid-template-columns:70px 1fr"><label class="f">Icon<input name="emoji" class="center" maxlength="4" value="${esc(h ? h.emoji : '✨')}"></label>
+    <label class="f">Habit<input name="name" maxlength="40" value="${h ? esc(h.name) : ''}" required autofocus></label></div>
+    <label class="f">Days per week<input name="perWeek" type="number" min="1" max="7" value="${h ? h.perWeek : 3}" required></label>
+    ${formBtns(h ? 'habitDel' : '', h && h.id)}</form>`);
+}
+function routineModal(key, r){
+  openModal(`<h3>${r ? 'Edit step' : 'New ' + key + ' step'}</h3><form data-form="routine" data-key="${key}" ${r ? `data-id="${r.id}"` : ''}>
+    <label class="f">Step<input name="text" maxlength="50" value="${r ? esc(r.text) : ''}" required autofocus placeholder="e.g. 💧 Drink water"></label>
+    ${formBtns(r ? 'routineDel' : '', r && r.id, `data-v="${key}"`)}</form>`);
+}
+function goalModal(g){
+  openModal(`<h3>${g ? 'Edit goal' : 'New goal'}</h3><form data-form="goal" ${g ? `data-id="${g.id}"` : ''}>
+    <div class="grid3" style="grid-template-columns:70px 1fr"><label class="f">Icon<input name="emoji" class="center" maxlength="4" value="${esc(g ? g.emoji : '🎯')}"></label>
+    <label class="f">Goal<input name="name" maxlength="50" value="${g ? esc(g.name) : ''}" required autofocus placeholder="e.g. Repaint the bedroom"></label></div>
+    ${formBtns(g ? 'goalDel' : '', g && g.id)}</form>`);
+}
+function spendModal(x){
+  openModal(`<h3>${x ? 'Edit spending' : 'Log spending'}</h3><form data-form="spend" ${x ? `data-id="${x.id}"` : ''}>
+    <label class="f">Amount<input name="amount" class="amtin" inputmode="decimal" value="${x ? x.amount : ''}" placeholder="0.00" required autofocus></label>
+    <label class="f">What for? (optional)<input name="note" maxlength="60" value="${x ? esc(x.note || '') : ''}" placeholder="e.g. groceries"></label>
+    <label class="f">Date<input name="date" type="date" value="${esc(x ? x.date : todayISO())}" max="${todayISO()}" required></label>
+    ${formBtns(x ? 'spendDel' : '', x && x.id)}</form>`);
+}
+function billModal(b){
+  openModal(`<h3>${b ? 'Edit bill' : 'New bill'}</h3><form data-form="bill" ${b ? `data-id="${b.id}"` : ''}>
+    <label class="f">Name<input name="name" maxlength="40" value="${b ? esc(b.name) : ''}" required autofocus placeholder="e.g. Rent"></label>
+    <label class="f">Amount per month<input name="amount" inputmode="decimal" value="${b ? b.amount : ''}" placeholder="0.00" required></label>
+    ${formBtns(b ? 'billDel' : '', b && b.id)}</form>`);
+}
+function incomeModal(){
+  openModal(`<h3>Monthly income</h3><form data-form="income"><label class="f">Take-home pay per month<input name="monthly" class="amtin" inputmode="decimal" value="${S.money.monthly || ''}" placeholder="0.00" required autofocus></label>
+    <p class="muted" style="font-size:.88rem">Bills are set aside first, then the rest is spread over the days left in the month.</p>${formBtns()}</form>`);
+}
+let TM = { total:25 * 60, left:25 * 60, running:false, iv:null };
+function timerModal(){
+  const fmt = s => pad(Math.floor(s / 60)) + ':' + pad(s % 60);
+  openModal(`<h3>Focus timer</h3><div class="timer" id="tmr">${fmt(TM.left)}</div>
+    <div class="pills" style="justify-content:center;margin-bottom:14px">${[10, 25, 45].map(n => `<button class="pill ${TM.total === n * 60 ? 'on' : ''}" data-act="tmSet" data-v="${n}">${n} min</button>`).join('')}</div>
+    <div class="btnrow"><button class="btn" data-act="tmGo" id="tmGo">${TM.running ? 'Pause' : 'Start'}</button><button class="btn ghost" data-act="tmReset">Reset</button></div>
+    <p class="muted center" style="font-size:.86rem;margin:14px 0 0">Keep this screen open. You’ll hear a soft chime when time is up.</p>`);
+}
+function tick(){
+  TM.left = Math.max(0, TM.left - 1); const el = $('#tmr'); if (el) el.textContent = pad(Math.floor(TM.left / 60)) + ':' + pad(TM.left % 60);
+  if (TM.left === 0) { clearInterval(TM.iv); TM.running = false; chime(); toast('Time’s up. Nice focus! Take a short break.'); const b = $('#tmGo'); if (b) b.textContent = 'Start'; }
+}
+function chime(){ try { const C = new (window.AudioContext || window.webkitAudioContext)(); [0, .25, .5].forEach((t, i) => { const o = C.createOscillator(), g = C.createGain(); o.frequency.value = [660, 880, 990][i]; g.gain.setValueAtTime(.0001, C.currentTime + t); g.gain.exponentialRampToValueAtTime(.2, C.currentTime + t + .02); g.gain.exponentialRampToValueAtTime(.0001, C.currentTime + t + .5); o.connect(g).connect(C.destination); o.start(C.currentTime + t); o.stop(C.currentTime + t + .55); }); } catch (e) {} }
+
+/* ---------- forms ---------- */
+const FORMS = {
+  dump(fd, f){ const text = (fd.get('text') || '').trim(); if (!text) return; S.inbox.push({ id:uid(), text, ts:Date.now() }); save(); render(); toast('Added to inbox'); },
+  task(fd, f){
+    const title = (fd.get('title') || '').trim(); if (!title) return toast('Give the task a name.');
+    const rec = { title, date:fd.get('date') || '', goal:fd.get('goal') || '', top:!!fd.get('top') };
+    const ex = f.dataset.id && S.tasks.find(x => x.id === f.dataset.id);
+    if (ex) Object.assign(ex, rec); else S.tasks.push(Object.assign({ id:uid(), ts:Date.now(), done:false, doneAt:'' }, rec));
+    if (rec.top && rec.date && S.tasks.filter(x => x.top && x.date === rec.date && !x.done).length > 3) toast('That’s more than 3 stars today. Be kind to yourself.');
+    commit();
+  },
+  habit(fd, f){ const name = (fd.get('name') || '').trim(); if (!name) return; const rec = { name, emoji:(fd.get('emoji') || '✨').trim() || '✨', perWeek:Math.min(7, Math.max(1, parseInt(fd.get('perWeek')) || 3)) };
+    const ex = f.dataset.id && S.habits.find(x => x.id === f.dataset.id); if (ex) Object.assign(ex, rec); else S.habits.push(Object.assign({ id:uid() }, rec)); commit(); },
+  routine(fd, f){ const text = (fd.get('text') || '').trim(); if (!text) return; const list = S.routines[f.dataset.key];
+    const ex = f.dataset.id && list.find(x => x.id === f.dataset.id); if (ex) ex.text = text; else list.push({ id:uid(), text }); commit(); },
+  goal(fd, f){ const name = (fd.get('name') || '').trim(); if (!name) return; const emoji = (fd.get('emoji') || '🎯').trim() || '🎯';
+    const ex = f.dataset.id && S.goals.find(x => x.id === f.dataset.id); if (ex) Object.assign(ex, { name, emoji }); else S.goals.push({ id:uid(), name, emoji, steps:[] }); commit(); },
+  step(fd, f){ const text = (fd.get('text') || '').trim(); if (!text) return; const g = S.goals.find(x => x.id === f.dataset.goal); if (!g) return; g.steps.push({ id:uid(), text, done:false }); save(); render(); },
+  grocery(fd){ const text = (fd.get('text') || '').trim(); if (!text) return; S.groceries.push({ id:uid(), text, done:false }); save(); render(); const i = $('form[data-form=grocery] input'); if (i) i.focus(); },
+  spend(fd, f){ const amount = parseAmt(fd.get('amount')); if (!(amount > 0)) return toast('Enter an amount above zero.');
+    const rec = { amount, note:(fd.get('note') || '').trim(), date:fd.get('date') || todayISO() };
+    const ex = f.dataset.id && S.money.tx.find(x => x.id === f.dataset.id); if (ex) Object.assign(ex, rec); else S.money.tx.push(Object.assign({ id:uid(), ts:Date.now() }, rec)); commit(); },
+  bill(fd, f){ const name = (fd.get('name') || '').trim(); const amount = parseAmt(fd.get('amount')); if (!name || !(amount > 0)) return toast('Add a name and an amount.');
+    const ex = f.dataset.id && S.money.bills.find(x => x.id === f.dataset.id); if (ex) Object.assign(ex, { name, amount }); else S.money.bills.push({ id:uid(), name, amount }); commit(); },
+  income(fd){ const v = parseAmt(fd.get('monthly')); if (!(v >= 0)) return toast('Enter an amount.'); S.money.monthly = v; commit(); }
+};
+function commit(){ save(); closeModal(); render(); }
+
+/* ---------- backup ---------- */
+function download(name, text, type){ const b = new Blob([text], { type }); const u = URL.createObjectURL(b); const a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(u); a.remove(); }, 1500); }
+function doBackup(){ S.settings.lastBackup = new Date().toISOString(); save(); download(`anchor-backup-${todayISO()}.json`, JSON.stringify({ app:'irp-anchor', v:1, exported:S.settings.lastBackup, data:S }, null, 1), 'application/json'); render(); toast('Backup file saved'); }
+function doRestore(file){ const rd = new FileReader(); rd.onload = () => { try { const o = JSON.parse(rd.result); if (o.app !== 'irp-anchor' || !o.data || !Array.isArray(o.data.tasks)) throw 0;
+  if (!confirm('Replace everything with this backup?')) return; S = migrate(o.data); save(); UI.view = 'today'; render(); toast('Backup restored.'); } catch (e) { toast('That file isn’t a valid Anchor backup.'); } }; rd.readAsText(file); }
+function loadDemo(){
+  const keep = { theme:S.settings.theme, bigText:S.settings.bigText }; S = fresh(); Object.assign(S.settings, keep, { name:'Sam' }); S.setupDone = true;
+  const td = todayISO(); S.created = addDays(td, -20);
+  S.routines = { morning:PRESET_MORNING.slice(0, 4).map(text => ({ id:uid(), text })), evening:PRESET_EVENING.slice(0, 3).map(text => ({ id:uid(), text })) };
+  S.routineLog[td] = [S.routines.morning[0].id, S.routines.morning[1].id];
+  S.habits = [0, 1, 3, 4].map(i => ({ id:uid(), emoji:PRESET_HABITS[i][0], name:PRESET_HABITS[i][1], perWeek:PRESET_HABITS[i][2] }));
+  let seed = 3; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  for (let i = 20; i >= 0; i--) { const d = addDays(td, -i); S.habitLog[d] = S.habits.filter(() => rnd() < (i === 0 ? .4 : .62)).map(h => h.id); S.energy[d] = ['low', 'ok', 'ok', 'high'][Math.floor(rnd() * 4)]; }
+  delete S.energy[td];
+  const T = (title, date, extra) => S.tasks.push(Object.assign({ id:uid(), ts:Date.now() + S.tasks.length, title, date, done:false, doneAt:'', top:false, goal:'' }, extra || {}));
+  S.goals = [{ id:uid(), emoji:'🎨', name:'Repaint the bedroom', steps:[{ id:uid(), text:'Pick a paint color', done:true }, { id:uid(), text:'Buy paint and rollers', done:true }, { id:uid(), text:'Move furniture to the middle', done:false }, { id:uid(), text:'Paint first coat', done:false }] },
+    { id:uid(), emoji:'💼', name:'Update my résumé', steps:[{ id:uid(), text:'Find my old résumé file', done:true }, { id:uid(), text:'Add the last two jobs', done:false }, { id:uid(), text:'Ask Jo to read it', done:false }] },
+    { id:uid(), emoji:'🏃', name:'Run a 5K', steps:[{ id:uid(), text:'Get running shoes', done:true }, { id:uid(), text:'Week 1 of couch-to-5K', done:false }] }];
+  T('Call the dentist to book a cleaning', td, { top:true }); T('Reply to Jo about Saturday', td, { top:true }); T('Move furniture to the middle', td, { top:true, goal:S.goals[0].id });
+  T('Put laundry in the dryer', td); T('Pay the water bill', td, { done:true, doneAt:td });
+  T('Return library books', addDays(td, -2)); T('Grocery run', addDays(td, 1)); T('Add the last two jobs', addDays(td, 2), { goal:S.goals[1].id }); T('Book car service', addDays(td, 5)); T('Plan a weekend trip', '');
+  S.inbox = [{ id:uid(), text:'Birthday gift for mom??', ts:Date.now() }, { id:uid(), text:'Look into cheaper phone plan', ts:Date.now() }];
+  const ws = weekStartISO(td); const menu = [['Oats + berries', 'Leftover chili', 'Tacos'], ['Toast + eggs', 'Turkey wrap', 'Pasta night'], ['Smoothie', 'Salad bowl', 'Stir fry'], ['Oats + berries', 'Leftover stir fry', 'Takeout 🍕'], ['Yogurt', 'Soup', 'Sheet-pan chicken'], ['Pancakes', 'Picnic', 'Burgers'], ['Eggs', 'Leftovers', 'Slow-cooker stew']];
+  menu.forEach((m, i) => { S.meals[addDays(ws, i)] = { b:m[0], l:m[1], d:m[2] }; });
+  S.groceries = ['Berries', 'Tortillas', 'Chicken thighs', 'Spinach', 'Coffee'].map((text, i) => ({ id:uid(), text, done:i === 4 }));
+  S.money = { monthly:3200, bills:[['Rent', 1250], ['Phone', 45], ['Internet', 60], ['Car insurance', 110], ['Streaming', 23]].map(([name, amount]) => ({ id:uid(), name, amount })), tx:[] };
+  const dom = new Date().getDate();
+  for (let i = dom - 1; i >= 0; i--) { if (rnd() < .3) continue; S.money.tx.push({ id:uid(), ts:Date.now() - i, amount:r2(8 + rnd() * 45), note:['Groceries', 'Coffee', 'Gas', 'Lunch', 'Pharmacy', 'Takeout'][Math.floor(rnd() * 6)], date:addDays(td, -i) }); }
+  S.settings.lastBackup = new Date().toISOString(); UI.view = 'today'; save(); render();
+}
+
+/* ---------- events ---------- */
+const ACTS = {
+  go(el){ UI.view = el.dataset.v; UI.showAll = false; render(); window.scrollTo(0, 0); },
+  taskNew(){ taskModal(null, UI.view === 'plan' ? '' : todayISO()); },
+  taskEdit(el){ taskModal(S.tasks.find(x => x.id === el.dataset.id)); },
+  taskToggle(el){ const x = S.tasks.find(x => x.id === el.dataset.id); if (!x) return; x.done = !x.done; x.doneAt = x.done ? todayISO() : '';
+    if (x.done && x.goal) { const g = S.goals.find(g => g.id === x.goal); const s = g && g.steps.find(s => s.text === x.title && !s.done); if (s) s.done = true; }
+    save(); render(); if (x.done) toast(['Nice! ✓', 'Done. One less thing.', 'Look at you go.', 'Checked off!'][Math.floor(Math.random() * 4)]); },
+  taskStar(el){ const x = S.tasks.find(x => x.id === el.dataset.id); if (!x) return; x.top = !x.top; save(); render(); },
+  taskDel(el){ if (!confirm('Delete this task?')) return; S.tasks = S.tasks.filter(x => x.id !== el.dataset.id); commit(); },
+  setDate(el){ const i = document.querySelector('.modal input[name=date]'); if (i) i.value = el.dataset.v; },
+  carry(el){ const td = todayISO(); S.tasks.forEach(x => { if (!x.done && x.date && x.date < td) { x.date = el.dataset.v === 'today' ? td : ''; x.top = false; } }); save(); render(); },
+  energy(el){ const td = todayISO(); S.energy[td] = S.energy[td] === el.dataset.v ? undefined : el.dataset.v; UI.showAll = false; save(); render(); },
+  showAll(){ UI.showAll = true; render(); },
+  inboxTo(el){ const i = S.inbox.findIndex(x => x.id === el.dataset.id); if (i < 0) return; const it = S.inbox.splice(i, 1)[0];
+    const date = { today:todayISO(), tomorrow:addDays(todayISO(), 1), someday:'' }[el.dataset.v];
+    S.tasks.push({ id:uid(), ts:Date.now(), title:it.text, date, done:false, doneAt:'', top:false, goal:'' }); save(); render(); },
+  inboxDel(el){ S.inbox = S.inbox.filter(x => x.id !== el.dataset.id); save(); render(); },
+  routineToggle(el){ const td = todayISO(); const a = S.routineLog[td] = S.routineLog[td] || []; const i = a.indexOf(el.dataset.id); if (i >= 0) a.splice(i, 1); else a.push(el.dataset.id); save(); render(); },
+  routineNew(el){ routineModal(el.dataset.v); },
+  routineEdit(el){ routineModal(el.dataset.v, S.routines[el.dataset.v].find(x => x.id === el.dataset.id)); },
+  routineDel(el){ const k = el.dataset.v; S.routines[k] = S.routines[k].filter(x => x.id !== el.dataset.id); commit(); },
+  habitToggle(el){ const d = el.dataset.date; const a = S.habitLog[d] = S.habitLog[d] || []; const i = a.indexOf(el.dataset.id); if (i >= 0) a.splice(i, 1); else a.push(el.dataset.id); save(); render(); },
+  habitNew(){ habitModal(); }, habitEdit(el){ habitModal(S.habits.find(x => x.id === el.dataset.id)); },
+  habitDel(el){ if (!confirm('Delete this habit and its history?')) return; S.habits = S.habits.filter(x => x.id !== el.dataset.id); commit(); },
+  week(el){ UI.weekOff += +el.dataset.v; render(); },
+  groceryToggle(el){ const x = S.groceries.find(x => x.id === el.dataset.id); if (x) { x.done = !x.done; save(); render(); } },
+  groceryClear(){ S.groceries = S.groceries.filter(x => !x.done); save(); render(); },
+  goalNew(){ goalModal(); }, goalEdit(el){ goalModal(S.goals.find(x => x.id === el.dataset.id)); },
+  goalDel(el){ if (!confirm('Delete this goal and its steps?')) return; S.goals = S.goals.filter(x => x.id !== el.dataset.id); S.tasks.forEach(x => { if (x.goal === el.dataset.id) x.goal = ''; }); commit(); },
+  stepToggle(el){ const g = S.goals.find(x => x.id === el.dataset.goal); const s = g && g.steps.find(x => x.id === el.dataset.id); if (s) { s.done = !s.done; save(); render(); if (s.done && g.steps.every(x => x.done)) toast('Goal complete! 🎉'); } },
+  stepToday(el){ const g = S.goals.find(x => x.id === el.dataset.goal); const s = g && g.steps.find(x => x.id === el.dataset.id); if (!s) return;
+    S.tasks.push({ id:uid(), ts:Date.now(), title:s.text, date:todayISO(), done:false, doneAt:'', top:false, goal:g.id }); save(); render(); toast('Added to today'); },
+  stepDel(el){ const g = S.goals.find(x => x.id === el.dataset.goal); if (g) { g.steps = g.steps.filter(x => x.id !== el.dataset.id); save(); render(); } },
+  spendNew(){ spendModal(); }, spendEdit(el){ spendModal(S.money.tx.find(x => x.id === el.dataset.id)); },
+  spendDel(el){ if (!confirm('Delete this entry?')) return; S.money.tx = S.money.tx.filter(x => x.id !== el.dataset.id); commit(); },
+  billNew(){ billModal(); }, billEdit(el){ billModal(S.money.bills.find(x => x.id === el.dataset.id)); },
+  billDel(el){ if (!confirm('Delete this bill?')) return; S.money.bills = S.money.bills.filter(x => x.id !== el.dataset.id); commit(); },
+  incomeEdit(){ incomeModal(); },
+  timer(){ timerModal(); },
+  tmSet(el){ clearInterval(TM.iv); TM = { total:+el.dataset.v * 60, left:+el.dataset.v * 60, running:false, iv:null }; timerModal(); },
+  tmGo(){ if (TM.running) { clearInterval(TM.iv); TM.running = false; } else { if (!TM.left) TM.left = TM.total; TM.running = true; TM.iv = setInterval(tick, 1000); } const b = $('#tmGo'); if (b) b.textContent = TM.running ? 'Pause' : 'Start'; },
+  tmReset(){ clearInterval(TM.iv); TM.running = false; TM.left = TM.total; timerModal(); },
+  theme(el){ if (!S.setupDone) wizRead(); S.settings.theme = el.dataset.v; save(); render(); },
+  backup(){ doBackup(); },
+  restore(){ const f = $('#restoreFile'); f.value = ''; f.onchange = () => f.files[0] && doRestore(f.files[0]); f.click(); },
+  demo(){ if (confirm('Replace your data with sample data? Back up first if you need to.')) loadDemo(); },
+  reset(){ if (!confirm('Erase all data on this device? This can’t be undone.')) return; try { localStorage.removeItem(STORE); } catch (e) {} S = fresh(); UI.wiz = 0; UI.W = null; UI.view = 'today'; render(); },
+  close(){ closeModal(); },
+  wizNext(){ wizRead(); UI.wiz = Math.min(3, UI.wiz + 1); render(); window.scrollTo(0, 0); },
+  wizBack(){ wizRead(); UI.wiz = Math.max(0, UI.wiz - 1); render(); },
+  wizPick(el){ const k = el.dataset.k, i = +el.dataset.i; const set = UI.W[k]; const v = k === 'habits' ? i : (k === 'morning' ? PRESET_MORNING : PRESET_EVENING)[i]; if (set.has(v)) set.delete(v); else set.add(v); render(); },
+  wizFinish(){ wizFinish(); }
+};
+document.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (!el || el.tagName === 'INPUT') return; if (ACTS[el.dataset.act]) { e.preventDefault(); ACTS[el.dataset.act](el, e); } });
+document.addEventListener('change', e => {
+  const el = e.target, k = el.dataset.change; if (!k) return;
+  if (k === 'meal') { const m = S.meals[el.dataset.date] = S.meals[el.dataset.date] || {}; m[el.dataset.slot] = el.value.trim(); save(); return; }
+  if (k === 'name') { S.settings.name = el.value.trim(); save(); return; }
+  if (k === 'bigText') S.settings.bigText = el.checked;
+  if (k === 'weekStart') S.settings.weekStart = +el.value;
+  if (k === 'currency') S.settings.currency = el.value;
+  save(); render();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[role=button][data-act]')) { e.preventDefault(); e.target.click(); } });
+document.addEventListener('submit', e => { const f = e.target; if (!f.dataset.form) return; e.preventDefault(); FORMS[f.dataset.form](new FormData(f), f); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S.setupDone && todayISO() !== UI.day && !document.querySelector('.modal-wrap')) render(); });
+render();
+
+</script>
+</body>
+</html>
