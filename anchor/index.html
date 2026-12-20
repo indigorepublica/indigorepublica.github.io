@@ -433,13 +433,12 @@ VIEWS.plan = () => {
 };
 VIEWS.habits = () => {
   const td = todayISO(); const days = []; for (let i = 6; i >= 0; i--) days.push(addDays(td, -i));
-  const ws = weekStartISO(td); const weekDays = []; for (let i = 0; i < 7; i++) weekDays.push(addDays(ws, i));
   const rEdit = (key, label) => `<div style="margin-bottom:8px"><div class="dayhead"><b>${label}</b><button class="linkbtn" data-act="routineNew" data-v="${key}">+ Add step</button></div>
     ${S.routines[key].map(x => `<div class="row tap" data-act="routineEdit" data-v="${key}" data-id="${x.id}" role="button" tabindex="0"><span class="grow">${esc(x.text)}</span><span class="meta">Edit</span></div>`).join('') || '<p class="muted" style="margin:4px 0">No steps yet.</p>'}</div>`;
   return `<p class="muted" style="margin:14px 4px">Aim for a number of days each week, not perfect streaks. Missing a day never resets your progress here.</p>
   <div class="card">${S.habits.length ? `<div class="hgrid"><span></span>${days.map(d => `<span class="h">${esc(parseISO(d).toLocaleDateString(LOCALE, { weekday:'narrow' }))}</span>`).join('')}
-    ${S.habits.map(hb => { const n = weekDays.filter(d => (S.habitLog[d] || []).includes(hb.id)).length;
-      return `<div class="hname tap" data-act="habitEdit" data-id="${hb.id}" role="button" tabindex="0">${esc(hb.emoji)} ${esc(hb.name)}<small>${n}/${hb.perWeek} this week${n >= hb.perWeek ? ' ✓' : ''}</small></div>
+    ${S.habits.map(hb => { const n = days.filter(d => (S.habitLog[d] || []).includes(hb.id)).length;
+      return `<div class="hname tap" data-act="habitEdit" data-id="${hb.id}" role="button" tabindex="0">${esc(hb.emoji)} ${esc(hb.name)}<small>${n}/${hb.perWeek} past 7 days${n >= hb.perWeek ? ' ✓' : ''}</small></div>
       ${days.map(d => { const on = (S.habitLog[d] || []).includes(hb.id); return `<button class="c ${on ? 'on' : ''} ${d === td ? 't' : ''}" data-act="habitToggle" data-id="${hb.id}" data-date="${d}" aria-label="${esc(hb.name)} ${esc(fmtDate(d))}" aria-pressed="${on}"></button>`; }).join('')}`; }).join('')}</div>`
     : `<div class="empty">No habits yet.</div>`}
     <button class="btn block ghost" style="margin-top:12px" data-act="habitNew">Add habit</button></div>
